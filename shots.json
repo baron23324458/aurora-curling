@@ -1,0 +1,6 @@
+[
+  { "name": "1-sweep.jpg", "query": "?shot=slide" },
+  { "name": "2-takeout-call.jpg", "query": "?shot=house" },
+  { "name": "3-title.jpg", "query": "?shot=title" },
+  { "name": "4-end-score.jpg", "query": "?shot=score" }
+]
