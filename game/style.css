@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: #04101f; }
+body {
+  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  display: grid; place-items: center; min-height: 100vh; overflow: hidden;
+  background:
+    radial-gradient(1100px 500px at 20% -10%, rgba(45, 255, 190, .20), transparent 60%),
+    radial-gradient(900px 480px at 85% -5%, rgba(124, 92, 255, .22), transparent 60%),
+    linear-gradient(180deg, #061a30, #020914 70%);
+}
+#stage { width: min(100vw, calc(100vh * 16 / 9)); }
+canvas {
+  display: block; width: 100%; height: auto; border-radius: 14px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .65), 0 0 0 1px rgba(160, 220, 255, .25);
+  cursor: crosshair; touch-action: none;
+}
+#hint {
+  color: #9fd3ef; text-align: center; font-size: clamp(10px, 1.35vw, 15px);
+  letter-spacing: .04em; padding: 7px 4px 2px; user-select: none;
+}
