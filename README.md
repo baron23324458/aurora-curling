@@ -11,7 +11,10 @@ trail polished into the ice. Real rules throughout — hammer, free-guard zone,
 hog line, blank ends, extra end on a tie — against a Glacier skip AI at three
 strengths (Club / Pro / World), or two players hot-seat. Synthesised arena
 sound (granite clack, broom swish, stone rumble, crowd), a house-cam inset, a
-live aim preview, and per-end scoring. Pure static files, no network, no
+live aim preview, per-end scoring, a broadcast commentary ticker, changing ice
+conditions every end (keen / standard / heavy), dynamic camera zooms on the
+house, and a three-rung tournament ladder (Rookie Rink → Aurora Semifinal →
+Championship Final, press L). Pure static files, no network, no
 libraries: canvas + WebAudio only.
 
 ## Run it
