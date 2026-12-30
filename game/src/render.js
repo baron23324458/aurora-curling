@@ -78,6 +78,16 @@ export function drawSheet(c) {
   c.save();
   rr(c, SHEET.x, SHEET.y, SHEET.w, SHEET.h, 18); c.clip();
   c.drawImage(iceCanvas, 0, 0);
+  // Aurora reflected in the polished ice + arena spotlight pools.
+  for (let i = 0; i < 5; i++) {
+    const gx = SHEET.x + 140 + i * 230;
+    const rg = c.createRadialGradient(gx, CENTER_Y, 10, gx, CENTER_Y, 210);
+    rg.addColorStop(0, i % 2 ? 'rgba(90,220,255,.20)' : 'rgba(80,255,190,.18)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = rg; c.fillRect(gx - 210, SHEET.y, 420, SHEET.h);
+  }
+  c.fillStyle = 'rgba(255,255,255,.35)';
+  c.beginPath(); c.ellipse(TEE_X, CENTER_Y, 190, 150, 0, 0, 6.29); c.fill();
   // House rings: 12ft blue, 8ft white, 4ft red, button.
   const rings = [[HOUSE_R, '#1c6fd9'], [HOUSE_R * 0.66, '#ffffff'], [HOUSE_R * 0.34, '#e33b2e'], [13, '#ffffff']];
   for (const [r, col] of rings) {
@@ -168,7 +178,7 @@ export function drawStone(c, s, opts = {}) {
 export function drawSweeper(c, x, y, team, t, sweeping, side) {
   const bob = sweeping ? Math.sin(t * 22) * 3 : Math.sin(t * 3) * 1;
   const col = TEAMS[team];
-  c.save(); c.translate(x, y + bob * 0.4); c.scale(1.28, 1.28);
+  c.save(); c.translate(x, y + bob * 0.4); c.scale(1.55, 1.55);
   c.fillStyle = 'rgba(10,40,80,.25)';
   c.beginPath(); c.ellipse(2, 16, 15, 5, 0, 0, 6.29); c.fill();
   // legs in a lunge
@@ -251,11 +261,16 @@ export function drawHUD(c, game) {
           game.phase === 'slide' ? (game.sweeping ? 'SWEEP! SWEEP!' : `${turnTeam.name} STONE AWAY…`) :
           game.banner || '', 640, 68, 15, game.sweeping ? '#ffd23c' : '#bfe4ff', 'center', 700, 1);
   // Per-end score strip.
+  if (game.commentary) {
+    c.fillStyle = 'rgba(4,22,42,.88)'; rr(c, 356, 90, 568, 24, 8); c.fill(); c.strokeStyle='rgba(255,210,60,.6)'; c.lineWidth=1; c.stroke();
+    text(c, '🎙 ' + game.commentary, 640, 102, 13.5, '#ffe9a8', 'center', 700);
+  }
+  if (game.iceName) text(c, '❄ ' + game.iceName, 1180, 102, 12, '#9fd3ef', 'right', 800, 1);
   game.endScores.forEach((es, i) => {
     const x = 470 + i * 34;
     c.fillStyle = es.team >= 0 ? TEAMS[es.team].color : 'rgba(255,255,255,.18)';
-    rr(c, x, 94, 28, 20, 5); c.fill();
-    text(c, es.team >= 0 ? String(es.points) : '–', x + 14, 104, 13, '#fff');
+    rr(c, x, 116, 28, 18, 5); c.fill();
+    text(c, es.team >= 0 ? String(es.points) : '–', x + 14, 125, 12, '#fff');
   });
 }
 
@@ -331,6 +346,7 @@ export function drawTitle(c, game) {
   text(c, `Match length:  ${[4, 8, 10].map((n) => n === game.endsTotal ? `[ ${n} ends ]` : `${n} ends`).join('   ')}   (press E)`, 640, 502, 15, '#bfe4ff');
   text(c, 'Mouse aim · ↑↓ weight · ←→ curl · SPACE deliver · hold S to sweep', 640, 536, 14, '#9fd3ef');
   text(c, 'Real rules: hammer, free-guard zone, hog line, blank ends.', 640, 562, 14, '#9fd3ef');
+  text(c, '🏆 Tournament ladder: Rookie Rink → Aurora Semifinal → Championship Final (press L)', 640, 588, 13.5, '#ffd23c', 'center', 700);
 }
 
 export function drawGameOver(c, game) {

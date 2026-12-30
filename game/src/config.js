@@ -7,7 +7,7 @@ export const HOG_X = 742;           // far hog line
 export const TEE_X = 1022;          // house centre (the button)
 export const BACK_X = 1168;         // back line
 export const SIDE_TOP = 168, SIDE_BOT = 608;
-export const STONE_R = 17;
+export const STONE_R = 20;
 export const HOUSE_R = 122;         // 12-foot ring
 export const FRICTION = 54;         // px/s^2 on unswept pebbled ice
 export const SWEEP_FRICTION = 0.52; // sweeping melts a film: far less drag
@@ -32,4 +32,17 @@ export const SHOT_CALLS = [
   { id: 'draw',    label: 'DRAW',    power: 318, note: 'come to rest on the button' },
   { id: 'freeze',  label: 'FREEZE',  power: 330, note: 'tap and stay glued' },
   { id: 'takeout', label: 'TAKEOUT', power: 520, note: 'blast it out of the house' },
+];
+
+// Tournament ladder: three Glacier skips of rising strength.
+export const LADDER = [
+  { name: 'Rookie Rink', skip: 'Mika Frost', difficulty: 'club', ends: 4 },
+  { name: 'Aurora Semifinal', skip: 'Soren Vale', difficulty: 'pro', ends: 8 },
+  { name: 'Championship Final', skip: 'Ingrid Halvorsen', difficulty: 'world', ends: 10 },
+];
+// Ice changes every end: keen, standard, or heavy — shown on the HUD.
+export const ICE_CONDITIONS = [
+  { name: 'KEEN ICE', friction: 0.88 },
+  { name: 'STANDARD ICE', friction: 1.0 },
+  { name: 'HEAVY ICE', friction: 1.14 },
 ];

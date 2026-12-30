@@ -2,6 +2,8 @@
 import { FRICTION, SWEEP_FRICTION, CURL_ACCEL, RESTITUTION, STONE_R, TEE_X, CENTER_Y, HOUSE_R } from './config.js';
 
 let nextId = 1;
+let iceFriction = 1;
+export function setIceFriction(m) { iceFriction = m; }
 export function makeStone(team, x, y) {
   return { id: nextId++, team, x, y, vx: 0, vy: 0, spin: 0, angle: Math.random() * 6.28,
            moving: false, removed: false, fade: 1, trail: [] };
@@ -22,7 +24,7 @@ export function stepPhysics(stones, dt, sweeping, deliveredId) {
       const sp = speed(s);
       if (sp <= 0) continue;
       const swept = sweeping && s.id === deliveredId;
-      const drag = FRICTION * (swept ? SWEEP_FRICTION : 1);
+      const drag = FRICTION * iceFriction * (swept ? SWEEP_FRICTION : 1);
       // Curl: lateral acceleration, strongest as the stone slows, killed by sweeping.
       const curl = s.spin * CURL_ACCEL * Math.min(1, 260 / Math.max(sp, 60)) * (swept ? 0.35 : 1);
       const px = -s.vy / sp, py = s.vx / sp; // left-hand perpendicular

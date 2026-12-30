@@ -1,6 +1,6 @@
 // Aurora Curling — match flow, input, rules (hammer, hog line, free-guard zone).
-import { W, H, CENTER_Y, HACK_X, HOG_X, TEE_X, BACK_X, SIDE_TOP, SIDE_BOT, STONE_R, HOUSE_R, TEAMS, SHOT_CALLS, MIN_POWER, MAX_POWER } from './config.js';
-import { makeStone, stepPhysics, anyMoving, previewPath, scoreEnd, speed, distToButton, inHouse } from './physics.js';
+import { W, H, CENTER_Y, HACK_X, HOG_X, TEE_X, BACK_X, SIDE_TOP, SIDE_BOT, STONE_R, HOUSE_R, TEAMS, SHOT_CALLS, MIN_POWER, MAX_POWER, LADDER, ICE_CONDITIONS } from './config.js';
+import { makeStone, stepPhysics, anyMoving, previewPath, scoreEnd, speed, distToButton, inHouse, setIceFriction } from './physics.js';
 import { chooseShot } from './ai.js';
 import * as R from './render.js';
 import * as A from './audio.js';
@@ -19,6 +19,8 @@ const game = {
   call: 'draw', preview: null, delivered: null, sweeping: false,
   banner: '', bannerSub: '', bannerUntil: 0, buttons: [],
   particles: [], shake: 0, aiTimer: 0, snapshot: null, contacted: false,
+  commentary: 'Welcome to the Aurora Curling Club championship sheet!',
+  iceName: 'STANDARD ICE', ladder: 0, stats: { draws: 0, hits: 0, guards: 0 }, camera: null,
   humanTurn() { return this.mode === '2p' || this.turn === 0; },
 };
 window.__aurora = game; // handy for play-testing
@@ -28,6 +30,9 @@ function resetMatch() {
   game.hammer = 1; startEnd();
 }
 function startEnd() {
+  const ice = ICE_CONDITIONS[(game.end - 1) % ICE_CONDITIONS.length];
+  game.iceName = ice.name; setIceFriction(ice.friction);
+  game.commentary = `End ${game.end}: ${ice.name.toLowerCase()} tonight — ${TEAMS[game.hammer].name} holds the hammer.`;
   game.stones = []; game.thrown = [0, 0];
   game.turn = 1 - game.hammer; // hammer throws last
   game.phase = 'aim'; game.delivered = null; game.sweeping = false;
@@ -60,6 +65,7 @@ function deliver(angle, power, curl) {
   game.delivered = stone; game.contacted = false;
   game.thrown[game.turn]++;
   game.phase = 'slide'; game.preview = null;
+  game.commentary = `${TEAMS[game.turn].name} delivers — ${game.call.toUpperCase()} called, sweepers ready!`;
   A.unlockAudio(); A.release();
 }
 function humanDeliver() {
@@ -97,6 +103,8 @@ function settleShot() {
       flash('FREE-GUARD VIOLATION', 'Guards are protected early — sheet restored, stone removed.');
     }
   }
+  const shotNow = scoreEnd(game.stones).shot;
+  game.commentary = shotNow ? `${TEAMS[shotNow.team].name} sits shot stone, ${Math.round(distToButton(shotNow))} from the button.` : 'House is empty — the next draw owns it.';
   game.delivered = null; game.sweeping = false; A.setSlide(0);
   if (game.thrown[0] >= game.stonesPerEnd && game.thrown[1] >= game.stonesPerEnd) return finishEnd();
   game.turn = 1 - game.turn;
@@ -190,6 +198,9 @@ window.addEventListener('keydown', (e) => {
     if (k === '2') pressButton('vsai:pro');
     if (k === '3') pressButton('vsai:world');
     if (k === '4') pressButton('2p');
+    if (k === 'l') { const rung = LADDER[game.ladder % LADDER.length]; game.ladder++;
+      game.mode = 'vsai'; game.difficulty = rung.difficulty; game.endsTotal = rung.ends; resetMatch();
+      game.commentary = `Tournament: ${rung.name} vs skip ${rung.skip}!`; }
     return;
   }
   if (game.phase === 'over' && (k === ' ' || k === 'enter')) { game.phase = 'title'; return; }
@@ -271,6 +282,7 @@ function draw(now) {
   c.save();
   if (game.shake > 0) c.translate((Math.random() - 0.5) * game.shake, (Math.random() - 0.5) * game.shake);
   R.drawArena(c, now);
+  if (game.camera) { c.translate(game.camera.x, game.camera.y); c.scale(game.camera.scale, game.camera.scale); c.translate(-game.camera.cx, -game.camera.cy); }
   R.drawSheet(c);
   // Brush trails under the stones.
   for (const s of game.stones) R.drawBrushTrail(c, s.trail, game.sweeping && s === game.delivered);
@@ -327,7 +339,7 @@ function setupShot(name) {
     placeStone(0, TEE_X - 196, CENTER_Y - 6); placeStone(1, TEE_X - 70, CENTER_Y + 66);
     return;
   }
-  game.thrown = [5, 5]; game.turn = 0;
+  game.thrown = [5, 5]; game.turn = 0; game.iceName = 'KEEN ICE';
   placeStone(1, TEE_X - 14, CENTER_Y - 26, 0.9);       // Glacier shot stone
   placeStone(0, TEE_X + 38, CENTER_Y + 34, 2.2);
   placeStone(1, TEE_X + 66, CENTER_Y - 58, 1.4);
@@ -345,13 +357,17 @@ function setupShot(name) {
       d.trail.push({ x: HACK_X + (606 - HACK_X) * t, y: CENTER_Y + 40 * t * t + Math.sin(t * 5) * 3, swept: t > 0.4 });
     }
     game.delivered = d;
+    game.camera = { x: 640, y: 400, cx: 730, cy: CENTER_Y, scale: 1.16 };
+    game.commentary = 'SWEEP! Ember is dragging this draw right to the button!';
   } else if (name === 'house') {
+    game.camera = { x: 640, y: 400, cx: 900, cy: CENTER_Y, scale: 1.14 };
+    game.commentary = 'Last stone: takeout called on the Glacier shot stone!';
     game.phase = 'aim'; game.thrown = [7, 7];
     game.aim = { tx: TEE_X - 14, ty: CENTER_Y - 26, power: 452, curl: -0.35 };
     game.call = 'takeout'; refreshPreview();
   } else if (name === 'score') {
     game.phase = 'endbanner'; game.thrown = [8, 8];
-    game.banner = 'EMBER SCORES 2';
+    game.banner = 'EMBER SCORES 2'; game.commentary = 'Two counters for Ember — the aurora crowd erupts!';
     game.bannerSub = 'End 6 · Ember 6 — 3 Glacier · hammer to Glacier';
     game.bannerUntil = performance.now() / 1000 + 999;
     game.score = [6, 3]; game.hammer = 1;
