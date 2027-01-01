@@ -14,7 +14,10 @@ sound (granite clack, broom swish, stone rumble, crowd), a house-cam inset, a
 live aim preview, per-end scoring, a broadcast commentary ticker, changing ice
 conditions every end (keen / standard / heavy), dynamic camera zooms on the
 house, and a three-rung tournament ladder (Rookie Rink → Aurora Semifinal →
-Championship Final, press L). Pure static files, no network, no
+Championship Final, press L), a career league table of eight clubs (press C),
+a seeded daily challenge with a gold target (press V), training drills, skip
+portraits, a broadcast jumbotron, and three rink themes — Aurora Night,
+Volcano Caldera, and Glacier Dawn (press Y). Pure static files, no network, no
 libraries: canvas + WebAudio only.
 
 ## Run it
