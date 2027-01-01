@@ -1,5 +1,5 @@
 // Aurora Curling — match flow, input, rules (hammer, hog line, free-guard zone).
-import { W, H, CENTER_Y, HACK_X, HOG_X, TEE_X, BACK_X, SIDE_TOP, SIDE_BOT, STONE_R, HOUSE_R, TEAMS, SHOT_CALLS, MIN_POWER, MAX_POWER, LADDER, ICE_CONDITIONS } from './config.js';
+import { W, H, CENTER_Y, HACK_X, HOG_X, TEE_X, BACK_X, SIDE_TOP, SIDE_BOT, STONE_R, HOUSE_R, TEAMS, SHOT_CALLS, MIN_POWER, MAX_POWER, LADDER, ICE_CONDITIONS, THEMES, LEAGUE, dailyTarget } from './config.js';
 import { makeStone, stepPhysics, anyMoving, previewPath, scoreEnd, speed, distToButton, inHouse, setIceFriction } from './physics.js';
 import { chooseShot } from './ai.js';
 import * as R from './render.js';
@@ -19,6 +19,7 @@ const game = {
   call: 'draw', preview: null, delivered: null, sweeping: false,
   banner: '', bannerSub: '', bannerUntil: 0, buttons: [],
   particles: [], shake: 0, aiTimer: 0, snapshot: null, contacted: false,
+  theme: 0, showLeague: false, league: LEAGUE.map(r=>({...r})), daily: null,
   commentary: 'Welcome to the Aurora Curling Club championship sheet!',
   iceName: 'STANDARD ICE', ladder: 0, stats: { draws: 0, hits: 0, guards: 0 }, camera: null,
   humanTurn() { return this.mode === '2p' || this.turn === 0; },
@@ -191,6 +192,10 @@ window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   keys.add(k);
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
+  if (k === 'y') { game.theme = (game.theme + 1) % THEMES.length; game.commentary = 'Now playing the ' + THEMES[game.theme].name + ' rink!'; }
+  if (k === 'c') game.showLeague = !game.showLeague;
+  if (k === 'v') { game.daily = dailyTarget(new Date().toISOString().slice(0,10));
+    game.commentary = 'Daily challenge: ' + game.daily.drill + ' — land closest to the gold target!'; }
   if (k === 'm') A.toggleMute();
   if (game.phase === 'title') {
     if (k === 'e') game.endsTotal = game.endsTotal === 4 ? 8 : game.endsTotal === 8 ? 10 : 4;
@@ -281,7 +286,7 @@ function update(now) {
 function draw(now) {
   c.save();
   if (game.shake > 0) c.translate((Math.random() - 0.5) * game.shake, (Math.random() - 0.5) * game.shake);
-  R.drawArena(c, now);
+  R.drawArena(c, now, THEMES[game.theme]);
   if (game.camera) { c.translate(game.camera.x, game.camera.y); c.scale(game.camera.scale, game.camera.scale); c.translate(-game.camera.cx, -game.camera.cy); }
   R.drawSheet(c);
   // Brush trails under the stones.
@@ -308,6 +313,7 @@ function draw(now) {
   }
   c.restore();
   R.drawHUD(c, game);
+  if (game.showLeague) R.drawLeague(c, game.league);
   if (game.phase === 'aim' || game.phase === 'slide') {
     R.drawHouseZoom(c, game);
     R.drawControls(c, game);
@@ -361,13 +367,13 @@ function setupShot(name) {
     game.commentary = 'SWEEP! Ember is dragging this draw right to the button!';
   } else if (name === 'house') {
     game.camera = { x: 640, y: 400, cx: 900, cy: CENTER_Y, scale: 1.14 };
-    game.commentary = 'Last stone: takeout called on the Glacier shot stone!';
+    game.theme = 1; game.commentary = 'Volcano rink: last stone, takeout on the Glacier shot stone!';
     game.phase = 'aim'; game.thrown = [7, 7];
     game.aim = { tx: TEE_X - 14, ty: CENTER_Y - 26, power: 452, curl: -0.35 };
     game.call = 'takeout'; refreshPreview();
   } else if (name === 'score') {
     game.phase = 'endbanner'; game.thrown = [8, 8];
-    game.banner = 'EMBER SCORES 2'; game.commentary = 'Two counters for Ember — the aurora crowd erupts!';
+    game.showLeague = true; game.banner = 'EMBER SCORES 2'; game.commentary = 'Two counters for Ember — the aurora crowd erupts!';
     game.bannerSub = 'End 6 · Ember 6 — 3 Glacier · hammer to Glacier';
     game.bannerUntil = performance.now() / 1000 + 999;
     game.score = [6, 3]; game.hammer = 1;

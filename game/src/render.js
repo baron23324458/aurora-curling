@@ -40,10 +40,10 @@ function text(c, s, x, y, size, color, align = 'center', weight = 700, spacing =
   if ('letterSpacing' in c) c.letterSpacing = '0px';
 }
 
-export function drawArena(c, t) {
-  // Night sky with aurora ribbons over the boards.
+export function drawArena(c, t, theme) {
+  const th = theme || { sky:['#07182e','#0a2748','#04101f'], bands:['rgba(64,255,190,.13)','rgba(80,200,255,.10)','rgba(170,110,255,.09)'], board:'#0d3358', trim:'#ffd23c', name:'AURORA NIGHT' };
   const sky = c.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, '#07182e'); sky.addColorStop(0.55, '#0a2748'); sky.addColorStop(1, '#04101f');
+  sky.addColorStop(0, th.sky[0]); sky.addColorStop(0.55, th.sky[1]); sky.addColorStop(1, th.sky[2]);
   c.fillStyle = sky; c.fillRect(0, 0, W, H);
   for (let band = 0; band < 3; band++) {
     c.beginPath();
@@ -56,7 +56,7 @@ export function drawArena(c, t) {
       c.lineTo(x, y);
     }
     c.closePath();
-    c.fillStyle = ['rgba(64,255,190,.13)', 'rgba(80,200,255,.10)', 'rgba(170,110,255,.09)'][band];
+    c.fillStyle = th.bands[band];
     c.fill();
   }
   // Crowd dots behind the boards.
@@ -67,10 +67,14 @@ export function drawArena(c, t) {
     c.beginPath(); c.arc(x, y, 2.4, 0, 6.29); c.fill();
   }
   // Boards.
-  c.fillStyle = '#0d3358'; c.fillRect(0, 122, W, 10);
-  c.fillStyle = '#ffd23c'; c.fillRect(0, 122, W, 3);
-  c.fillStyle = '#0d3358'; c.fillRect(0, SHEET.y + SHEET.h, W, 10);
-  c.fillStyle = '#ffd23c'; c.fillRect(0, SHEET.y + SHEET.h + 7, W, 3);
+  c.fillStyle = th.board; c.fillRect(0, 122, W, 10);
+  c.fillStyle = th.trim; c.fillRect(0, 122, W, 3);
+  c.fillStyle = th.board; c.fillRect(0, SHEET.y + SHEET.h, W, 10);
+  c.fillStyle = th.trim; c.fillRect(0, SHEET.y + SHEET.h + 7, W, 3);
+  // Broadcast jumbotron strip naming the rink.
+  c.fillStyle = 'rgba(3,14,28,.82)'; rr(c, 490, 682, 300, 30, 9); c.fill();
+  c.strokeStyle = th.trim; c.lineWidth = 1.5; c.stroke();
+  text(c, '✦ ' + th.name + ' RINK ✦', 640, 697, 15, th.trim, 'center', 800, 2);
 }
 
 export function drawSheet(c) {
@@ -242,7 +246,7 @@ export function drawHUD(c, game) {
   TEAMS.forEach((team, i) => {
     const x = i === 0 ? 86 : 1194, align = i === 0 ? 'left' : 'right';
     const dir = i === 0 ? 1 : -1;
-    c.fillStyle = team.color; rr(c, i === 0 ? 86 : 1162, 30, 32, 42, 8); c.fill();
+    drawPortrait(c, i === 0 ? 102 : 1178, 51, team);
     text(c, team.name, x + dir * 46, 40, 21, '#fff', align, 800, 1);
     text(c, String(game.score[i]), x + dir * 46, 68, 26, team.color, align, 800);
     if (game.hammer === i) text(c, '🔨 HAMMER', x + dir * 150, 40, 14, '#ffd23c', align, 800);
@@ -346,7 +350,8 @@ export function drawTitle(c, game) {
   text(c, `Match length:  ${[4, 8, 10].map((n) => n === game.endsTotal ? `[ ${n} ends ]` : `${n} ends`).join('   ')}   (press E)`, 640, 502, 15, '#bfe4ff');
   text(c, 'Mouse aim · ↑↓ weight · ←→ curl · SPACE deliver · hold S to sweep', 640, 536, 14, '#9fd3ef');
   text(c, 'Real rules: hammer, free-guard zone, hog line, blank ends.', 640, 562, 14, '#9fd3ef');
-  text(c, '🏆 Tournament ladder: Rookie Rink → Aurora Semifinal → Championship Final (press L)', 640, 588, 13.5, '#ffd23c', 'center', 700);
+  text(c, '🏆 Tournament ladder: Rookie Rink → Aurora Semifinal → Championship Final (press L)', 640, 584, 13.5, '#ffd23c', 'center', 700);
+  text(c, 'Career league (C) · Daily challenge (V) · Rink themes: Aurora / Volcano / Glacier (Y) · Replay (P)', 640, 604, 12.5, '#8fe3ff', 'center', 600);
 }
 
 export function drawGameOver(c, game) {
@@ -390,4 +395,27 @@ export function drawHouseZoom(c, game) {
   }
   c.restore();
   text(c, 'HOUSE CAM', x + w / 2, y + 14, 11, '#14507e', 'center', 800, 2);
+}
+
+// Career league table overlay (press C).
+export function drawLeague(c, league) {
+  c.fillStyle = 'rgba(4,18,36,.94)'; rr(c, 84, 140, 372, 330, 16); c.fill();
+  c.strokeStyle = 'rgba(255,210,60,.7)'; c.lineWidth = 2; c.stroke();
+  text(c, '🏆 CAREER LEAGUE', 270, 170, 19, '#ffd23c', 'center', 800, 1);
+  [...league].sort((a,b)=>b.pts-a.pts).forEach((row,i)=>{
+    const y = 202 + i*32;
+    if (row.club.includes('You')) { c.fillStyle='rgba(255,90,60,.25)'; rr(c, 102, y-14, 336, 28, 8); c.fill(); }
+    text(c, String(i+1), 124, y, 15, '#9fd3ef', 'center', 800);
+    text(c, row.club, 152, y, 15, '#ffffff', 'left', 700);
+    text(c, row.pts + ' pts', 418, y, 15, '#ffd23c', 'right', 800);
+  });
+  text(c, 'Win ladder matches to climb · press C to close', 270, 452, 12, '#9fd3ef');
+}
+// Skip portraits beside the scoreboard.
+export function drawPortrait(c, x, y, team) {
+  c.fillStyle = team.color; c.beginPath(); c.arc(x, y, 17, 0, 6.29); c.fill();
+  c.fillStyle = '#ffd9b3'; c.beginPath(); c.arc(x, y-3, 10, 0, 6.29); c.fill();
+  c.fillStyle = team.deep; c.beginPath(); c.arc(x, y-9, 10, 3.14, 6.29); c.fill();
+  c.fillStyle = '#223'; c.beginPath(); c.arc(x-3.5, y-3, 1.6, 0, 6.29); c.arc(x+3.5, y-3, 1.6, 0, 6.29); c.fill();
+  c.strokeStyle = '#223'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y+1, 4.5, 0.3, 2.84); c.stroke();
 }

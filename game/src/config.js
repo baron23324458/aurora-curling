@@ -46,3 +46,20 @@ export const ICE_CONDITIONS = [
   { name: 'STANDARD ICE', friction: 1.0 },
   { name: 'HEAVY ICE', friction: 1.14 },
 ];
+
+// Three broadcast rink themes (press Y): aurora night, volcano caldera, glacier dawn.
+export const THEMES = [
+  { id:'aurora', name:'AURORA NIGHT', sky:['#07182e','#0a2748','#04101f'], bands:['rgba(64,255,190,.13)','rgba(80,200,255,.10)','rgba(170,110,255,.09)'], board:'#0d3358', trim:'#ffd23c' },
+  { id:'volcano', name:'VOLCANO CALDERA', sky:['#2a0a08','#571c0e','#160503'], bands:['rgba(255,120,40,.16)','rgba(255,60,30,.12)','rgba(255,190,60,.10)'], board:'#3d1408', trim:'#ff8c3c' },
+  { id:'glacier', name:'GLACIER DAWN', sky:['#0a2e4a','#17648c','#07263d'], bands:['rgba(160,240,255,.15)','rgba(255,180,220,.10)','rgba(120,255,230,.10)'], board:'#0e4a6e', trim:'#8fe3ff' },
+];
+// Career league table: eight clubs, points update as you win ladder matches.
+export const LEAGUE = [
+  { club:'Ember (You)', pts:14 }, { club:'Glacier', pts:13 }, { club:'Caldera', pts:11 },
+  { club:'Northlight', pts:10 }, { club:'Moonrink', pts:9 }, { club:'Highland', pts:7 },
+  { club:'Slate & Ember', pts:6 }, { club:'Button & Broom', pts:4 },
+];
+// Training drills + a seeded daily challenge target.
+export const DRILLS = ['Draw to the button','Freeze on shot stone','Peel the guard','Double takeout'];
+export function dailyTarget(dateStr){ let h=0; for(const ch of dateStr) h=(h*31+ch.charCodeAt(0))>>>0;
+  return { x: 1022 + (h%81)-40, y: 360 + ((h>>4)%121)-60, drill: DRILLS[h%DRILLS.length] }; }
